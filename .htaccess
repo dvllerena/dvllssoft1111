@@ -1,0 +1,42 @@
+# dvllssoft.nat.cu - Configuración principal
+Options +FollowSymLinks -Indexes
+RewriteEngine On
+
+# Forzar HTTPS en panel de administración (producción)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^panel/(.*)$ https://%{HTTP_HOST}/panel/$1 [R=301,L]
+
+# URLs amigables para tiendas
+RewriteRule ^tienda/([a-zA-Z0-9-]+)/?$ tienda/index.php?slug=$1 [L,QSA]
+
+# URLs amigables para productos
+RewriteRule ^producto/([a-zA-Z0-9-]+)/?$ producto/index.php?slug=$1 [L,QSA]
+
+# Proteger directorios sensibles
+<FilesMatch "\.(env|config|sql|log|md)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Proteger contra listado de directorios
+Options -Indexes
+
+# Comprimir archivos
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript
+</IfModule>
+
+# Cache del navegador
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+
+# Página de error personalizada
+ErrorDocument 404 /404.php
+ErrorDocument 500 /500.php
